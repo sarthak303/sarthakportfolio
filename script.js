@@ -3,7 +3,8 @@
   const INK = '#1d1a26';
   const stroke = (d, w = 2.6) =>
     `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-  const dots = (r) => `<circle cx="41" cy="46" r="${r}" fill="${INK}"/><circle cx="59" cy="46" r="${r}" fill="${INK}"/>`;
+  // Pupils sit in a group so they can follow the cursor.
+  const dots = (r) => `<g class="pupils"><circle cx="41" cy="46" r="${r}" fill="${INK}"/><circle cx="59" cy="46" r="${r}" fill="${INK}"/></g>`;
   const wide = `<circle cx="41" cy="46" r="5" fill="#fff"/><circle cx="59" cy="46" r="5" fill="#fff"/>${dots(2.2)}`;
   const open = (rx, ry, y) => `<ellipse cx="50" cy="${y}" rx="${rx}" ry="${ry}" fill="${INK}"/>`;
 
@@ -37,7 +38,7 @@
     ['#a9e0c8', '#a86b45', '#8d5534', '#1d1a26', '#ef4b3a', 'bun', 'Sad'],
     ['#ef4b3a', '#f3cdb0', '#deae8c', '#d99a2b', '#1d1a26', 'short', 'Angry'],
     ['#ffffff', '#6e4329', '#58331d', '#1d1a26', '#2447d8', 'long', 'Happy'],
-    ['#1d1a26', '#e0aa80', '#c68d62', '#e9e6ee', '#a9e0c8', 'bald', 'Disgust'],
+    ['#ffc22e', '#e0aa80', '#c68d62', '#e9e6ee', '#a9e0c8', 'bald', 'Disgust'],
     ['#7fa8ff', '#f0c3a0', '#dba580', '#1d1a26', '#12775c', 'bun', 'Fear'],
     ['#ffb3c7', '#c98a5e', '#ad7048', '#4a2a1c', '#ef4b3a', 'curls', 'Surprise'],
   ];
@@ -64,9 +65,13 @@
       tile.innerHTML = portrait(person, mood);
       tile.setAttribute('aria-label', `${mood} face. Change expression`);
     };
-    tile.addEventListener('click', () => {
-      mood = names[(names.indexOf(mood) + 1) % names.length];
+    tile.setMood = (next) => {
+      mood = next;
       render();
+    };
+    tile.addEventListener('click', () => {
+      tile.setMood(names[(names.indexOf(mood) + 1) % names.length]);
+      press(null);
       select(tile);
     });
     tile.addEventListener('pointerenter', () => select(tile));
@@ -75,6 +80,38 @@
     wall.append(tile);
     return tile;
   });
+
+  const moods = document.getElementById('moods');
+  const press = (name) => {
+    for (const b of moods.children) b.setAttribute('aria-pressed', b.textContent === name);
+  };
+  moods.append(...names.map((name) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = name;
+    b.addEventListener('click', () => {
+      tiles.forEach((tile) => tile.setMood(name));
+      press(name);
+    });
+    return b;
+  }));
+  press(null);
+
+  let queued = false;
+  addEventListener('pointermove', ({ clientX, clientY }) => {
+    if (queued || scrollY > innerHeight * 1.5) return;
+    queued = true;
+    requestAnimationFrame(() => {
+      queued = false;
+      const boxes = tiles.map((tile) => tile.getBoundingClientRect());
+      tiles.forEach((tile, i) => {
+        const dx = clientX - (boxes[i].left + boxes[i].width / 2);
+        const dy = clientY - (boxes[i].top + boxes[i].height * 0.46);
+        const reach = 2.6 / Math.max(60, Math.hypot(dx, dy));
+        tile.querySelector('.pupils')?.setAttribute('transform', `translate(${dx * reach} ${dy * reach})`);
+      });
+    });
+  }, { passive: true });
 
   let current = 0;
   const select = (tile) => {
@@ -92,4 +129,83 @@
     }, 1800);
     for (const event of ['pointerenter', 'focusin']) wall.addEventListener(event, () => clearInterval(timer), { once: true });
   }
+}
+
+// Topic filter: highlights matching experience and projects. Skills use the same filter.
+{
+  const bar = document.getElementById('filter');
+  const matches = document.getElementById('matches');
+  const articles = [...document.querySelectorAll('article[data-tags]')];
+  const buttons = [...document.querySelectorAll('button[data-f]')];
+  bar.hidden = false;
+
+  const apply = (key) => {
+    const all = key === 'all';
+    const hits = articles.filter((a) => all || a.dataset.tags.split(' ').includes(key));
+    for (const a of articles) {
+      a.classList.toggle('dim', !hits.includes(a));
+      a.classList.toggle('hit', !all && hits.includes(a));
+    }
+    for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.f === key);
+    matches.replaceChildren();
+    if (all) return;
+    const label = buttons.find((b) => b.dataset.f === key).textContent;
+    matches.append(`${label}: `, ...hits.map((a) => {
+      const link = document.createElement('a');
+      link.href = `#${a.id}`;
+      link.textContent = a.querySelector('h3').textContent;
+      return link;
+    }));
+  };
+
+  for (const b of buttons) {
+    b.addEventListener('click', () => {
+      const key = b.getAttribute('aria-pressed') === 'true' ? 'all' : b.dataset.f;
+      apply(key);
+      if (!bar.contains(b) && key !== 'all') document.querySelector('article.hit').scrollIntoView();
+    });
+  }
+  apply('all');
+}
+
+// Light that follows the cursor on project cards.
+for (const card of document.querySelectorAll('.grid article')) {
+  card.addEventListener('pointermove', (e) => {
+    const box = card.getBoundingClientRect();
+    card.style.setProperty('--x', `${e.clientX - box.left}px`);
+    card.style.setProperty('--y', `${e.clientY - box.top}px`);
+  });
+}
+
+// Mark the section being read in the navigation.
+{
+  const links = [...document.querySelectorAll('nav div a')];
+  const spy = new IntersectionObserver((entries) => {
+    for (const { isIntersecting, target } of entries) {
+      const link = links.find((a) => a.hash === `#${target.id}`);
+      if (isIntersecting) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-40% 0px -59% 0px' });
+  // The footer is too short to reach the reading line, so check for the page end.
+  const contact = links.find((a) => a.hash === '#contact');
+  addEventListener('scroll', () => {
+    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    document.querySelector('nav').classList.toggle('end', end);
+    contact.classList.toggle('here', end);
+  }, { passive: true });
+  links.forEach((a) => spy.observe(document.querySelector(a.hash)));
+}
+
+{
+  const copy = document.getElementById('copy');
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('sarthak.agrawal@columbia.edu');
+      copy.textContent = 'Copied';
+    } catch {
+      copy.textContent = 'Couldn’t copy';
+    }
+    setTimeout(() => { copy.textContent = 'Copy email'; }, 2000);
+  });
 }

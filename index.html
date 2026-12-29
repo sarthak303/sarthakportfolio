@@ -12,21 +12,22 @@
 <meta property="og:url" content="https://sarthak303.github.io/">
 <meta property="og:image" content="https://sarthak303.github.io/preview.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#ffc22e">
+<meta name="theme-color" content="#1b1524">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Figtree:wght@400;600&display=swap">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <a class="skip" href="#work">Skip to content</a>
 
-<header class="hero">
-  <nav aria-label="Main">
-    <a class="name" href="#top" id="top">Sarthak Agrawal</a>
-    <div><a href="#work">Experience</a><a href="#projects">Projects</a><a href="#research">Research</a><a class="wide" href="#skills">Skills</a><a href="#contact">Contact</a></div>
-  </nav>
+<nav aria-label="Main">
+  <a class="name" href="#top">Sarthak Agrawal</a>
+  <div><a href="#work">Experience</a><a href="#projects">Projects</a><a href="#research">Research</a><a class="wide" href="#skills">Skills</a><a href="#contact">Contact</a></div>
+</nav>
+
+<header class="hero" id="top">
   <div class="intro">
     <div class="words">
       <h1>I build machine learning systems for language and vision.</h1>
@@ -35,15 +36,29 @@
     </div>
     <figure>
       <div id="faces" role="group" aria-label="Nine illustrated faces with emotion labels"></div>
-      <figcaption>The seven emotions in the FER dataset, which I used for my emotion recognition paper. Click a face to change its expression. It’s a drawing, not a live model.</figcaption>
+      <div id="moods" class="chips" role="group" aria-label="Set every face to one emotion"></div>
+      <figcaption>The seven emotions in the FER dataset, which I used for my emotion recognition paper. Pick an emotion for the whole group, or click one face to change it. It’s a drawing, not a live model.</figcaption>
     </figure>
   </div>
 </header>
 
 <main>
+<div class="explore">
+<div class="filter" id="filter" hidden>
+  <div class="chips" role="group" aria-label="Highlight work by topic">
+    <button type="button" data-f="all" aria-pressed="true">All work</button>
+    <button type="button" data-f="llm">LLMs and RAG</button>
+    <button type="button" data-f="nlp">NLP</button>
+    <button type="button" data-f="health">Healthcare</button>
+    <button type="button" data-f="vision">Computer vision</button>
+    <button type="button" data-f="predict">Prediction</button>
+    <button type="button" data-f="backend">Backend</button>
+  </div>
+  <p id="matches" aria-live="polite"></p>
+</div>
 <section id="work">
   <h2>Experience</h2>
-  <article>
+  <article id="kpmg-india" data-tags="llm predict backend python scikit-learn node.js">
     <div><h3>KPMG India</h3><p class="meta">Academic Trainee, Gurugram<br>Jan 2026 – Apr 2026</p></div>
     <ul>
       <li>Engineered a customer lifetime value prediction pipeline in Python and Scikit-learn for customer segmentation.</li>
@@ -52,7 +67,7 @@
     </ul>
     <p class="fig"><b>80%</b>lower productivity misclassification</p>
   </article>
-  <article>
+  <article id="jio-platforms" data-tags="llm backend typescript grpc">
     <div><h3>Jio Platforms</h3><p class="meta">Machine Learning Intern, Navi Mumbai<br>May 2025 – Jul 2025</p></div>
     <ul>
       <li>Launched JioOmni, a GPT-4.1-powered assistant for JioMart, Tira and MyJio that increased task automation by 35%.</li>
@@ -61,7 +76,7 @@
     </ul>
     <p class="fig"><b>40%</b>lower LLM response latency</p>
   </article>
-  <article>
+  <article id="r-systems" data-tags="llm nlp health langchain">
     <div><h3>R Systems</h3><p class="meta">Machine Learning Intern, Noida<br>Jun 2024 – Jul 2024</p></div>
     <ul>
       <li>Created a speech-driven healthcare assistant with the Gemini API and LangChain.</li>
@@ -70,7 +85,7 @@
     </ul>
     <p class="fig"><b>45%</b>better report efficiency</p>
   </article>
-  <article>
+  <article id="jupiter-ai-labs" data-tags="nlp health">
     <div><h3>Jupiter AI Labs</h3><p class="meta">Machine Learning Intern, Noida<br>Apr 2024 – May 2024</p></div>
     <ul>
       <li>Engineered an NLP-based medical chatbot that summarizes patient reports.</li>
@@ -83,31 +98,32 @@
 <section id="projects">
   <h2>Projects</h2>
   <div class="grid">
-    <article class="blue">
+    <article id="ai-powered-legal-learning-platform" data-tags="llm nlp" class="blue">
       <h3>AI-Powered Legal Learning Platform</h3>
       <p>A LegalBERT-based RAG assistant for legal summarization and clause detection, evaluated on CUAD (20K+ clauses) and explained with SHAP and LIME.</p>
       <dl><div><dt>Clause detection</dt><dd>89.2%</dd></div><div><dt>IPC classification</dt><dd>92%</dd></div></dl>
       <p class="meta">Jul 2025 – Dec 2025. Patent, Dec 2025.<br><a href="https://github.com/sarthak303/Objection-The-AI-RPG">Code on GitHub</a></p>
     </article>
-    <article class="pink">
+    <article id="empathyai" data-tags="vision" class="pink">
       <h3>EmpathyAI</h3>
       <p>A hybrid CNN and YOLOv8 emotion recognition pipeline trained on the FER dataset, with real-time inference.</p>
       <dl><div><dt>Accuracy</dt><dd>84.62%</dd></div></dl>
       <p class="meta">Jul 2024 – Jun 2025. Presented at ETTIS-2025.<br><a href="https://github.com/sarthak303/EmpathyAI">Code on GitHub</a></p>
     </article>
-    <article class="mint">
+    <article id="farmwise" data-tags="predict vision flask" class="mint">
       <h3>FarmWise</h3>
       <p>Weather forecasting, crop yield estimation and crop disease detection from MODIS and NEXRAD data, served through Flask dashboards.</p>
       <dl><div><dt>Weather prediction</dt><dd>89%</dd></div><div><dt>Crop yield estimation</dt><dd>87%</dd></div></dl>
       <p class="meta">Jul 2024 – Aug 2024<br><a href="https://github.com/sarthak303/FarmWise">Code on GitHub</a></p>
     </article>
-    <article class="ink">
+    <article id="cybersentinel" data-tags="llm python hugging-face mongodb" class="ink">
       <h3>CyberSentinel</h3>
       <p>A cybersecurity learning game built in RPG Maker XP. A RAG-based assistant analyzes threats and gives contextual guidance, using Python, Hugging Face Transformers and MongoDB.</p>
       <p class="meta">Jan 2026 – Apr 2026. Patent for adaptive cyber-attack simulation, Mar 2026.</p>
     </article>
   </div>
 </section>
+</div>
 
 <section id="research">
   <h2>Research and recognition</h2>
@@ -132,12 +148,13 @@
   <div class="cols">
     <div>
       <h2>Skills</h2>
+      <p class="meta">Click an underlined skill to see where I used it.</p>
       <dl class="skills">
-        <div><dt>Languages</dt><dd>Python, C++, Java, JavaScript, TypeScript, SQL</dd></div>
-        <div><dt>AI and ML</dt><dd>PyTorch, TensorFlow, Scikit-learn, Hugging Face, OpenCV, LangChain</dd></div>
-        <div><dt>Frameworks</dt><dd>FastAPI, Flask, React, Node.js</dd></div>
-        <div><dt>Databases</dt><dd>MongoDB, MySQL, Redis</dd></div>
-        <div><dt>Tools</dt><dd>Git, Docker, Postman, gRPC</dd></div>
+        <div><dt>Languages</dt><dd><button type="button" data-f="python">Python</button>, C++, Java, JavaScript, <button type="button" data-f="typescript">TypeScript</button>, SQL</dd></div>
+        <div><dt>AI and ML</dt><dd>PyTorch, TensorFlow, <button type="button" data-f="scikit-learn">Scikit-learn</button>, <button type="button" data-f="hugging-face">Hugging Face</button>, OpenCV, <button type="button" data-f="langchain">LangChain</button></dd></div>
+        <div><dt>Frameworks</dt><dd>FastAPI, <button type="button" data-f="flask">Flask</button>, React, <button type="button" data-f="node.js">Node.js</button></dd></div>
+        <div><dt>Databases</dt><dd><button type="button" data-f="mongodb">MongoDB</button>, MySQL, Redis</dd></div>
+        <div><dt>Tools</dt><dd>Git, Docker, Postman, <button type="button" data-f="grpc">gRPC</button></dd></div>
       </dl>
     </div>
     <div>
@@ -156,8 +173,8 @@
 <footer id="contact">
   <h2>Get in touch</h2>
   <p><a class="mail" href="mailto:sarthak.agrawal@columbia.edu">sarthak.agrawal@columbia.edu</a></p>
-  <p class="links"><a href="https://linkedin.com/in/sarthakagrawal3">LinkedIn</a><a href="https://github.com/sarthak303">GitHub</a><span>New York, NY</span></p>
+  <p class="links"><button type="button" id="copy">Copy email</button><a href="https://linkedin.com/in/sarthakagrawal3">LinkedIn</a><a href="https://github.com/sarthak303">GitHub</a><span>New York, NY</span></p>
 </footer>
-<script src="script.js"></script>
+<script src="script.js?v=2"></script>
 </body>
 </html>
