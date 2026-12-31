@@ -1,0 +1,132 @@
+/* 3D desk. Active only while <html> has the "desk" class; style.css covers the simple page. */
+.desk,.desk body{height:100%;overflow:hidden;background:#1b1524}
+.desk body>*:not(#stage){display:none}
+.desk:not(.desk-ready) body::after{content:"Setting up the desk";position:fixed;inset:0;display:grid;place-items:center;color:#b8adc4}
+#stage{position:fixed;inset:0;overflow:hidden;opacity:0;transition:opacity .8s}
+.desk-ready #stage{opacity:1}
+#stage h1,#stage h2,#stage h3,#stage p{margin:0}
+.scene,.screen-layer{position:absolute!important;inset:0}
+.scene{cursor:grab;touch-action:none}
+.screen{width:1120px;height:700px;backface-visibility:hidden}
+
+/* Controls over the scene */
+.hud,.hud-screen{position:absolute;display:flex;gap:8px;transition:opacity .35s,visibility .35s}
+.hud-title{left:32px;top:28px;display:block;pointer-events:none;max-width:min(420px,60vw)}
+#stage .hud-title h1{font-size:clamp(28px,3.2vw,44px);line-height:1}
+#stage .hud-title p{margin-top:8px;font-size:18px}
+#stage .hud-title .hint{color:#e0d6ec;font-size:15px;margin-top:14px;max-width:17em}
+.hud-tools{right:28px;top:28px}
+.hud-nav{position:absolute;inset:auto 0 28px;padding:0;background:none;justify-content:center}
+.hud button,.hud a,.hud-screen button{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:0;border-radius:8px;background:#1b1524;color:#f5f0f8;font:600 15px/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer;white-space:nowrap}
+.hud button:hover,.hud a:hover,.hud-screen button:hover{background:var(--pink);color:#1b1524}
+.hud-screen{left:50%;top:14px;translate:-50% 0;z-index:3;opacity:0;visibility:hidden}
+.at-screen .hud{opacity:0;visibility:hidden}
+.at-screen .hud-screen{opacity:1;visibility:visible}
+.hover-label{position:absolute;left:0;top:0;padding:7px 12px;border-radius:6px;background:#f5f0f8;color:#1b1524;font-weight:600;font-size:15px;pointer-events:none;white-space:nowrap}
+
+/* Desktop on the monitor */
+.os{position:relative;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden;background:#2447d8;color:var(--ink);font-size:16px;container-type:size;user-select:none}
+.os.full{position:absolute;inset:64px 0 0;height:auto;z-index:2}
+.os-area{position:relative;flex:1;overflow:hidden}
+.os-wallpaper{position:absolute;inset:auto 36px 28px auto;text-align:right;color:#fff}
+.os-name{font:700 104px/.9 "Familjen Grotesk",system-ui,sans-serif;letter-spacing:-.035em;width:5em;margin-left:auto!important}
+.os-wallpaper p+p{font-size:22px;margin-top:20px!important}
+.os-icons{position:absolute;left:18px;top:18px;display:grid;grid-template-rows:repeat(5,auto);grid-auto-flow:column;gap:10px}
+.os-icons button{width:104px;padding:10px 4px;border:0;border-radius:8px;background:none;color:#fff;font:600 15px/1.2 Figtree,system-ui,sans-serif;cursor:pointer;display:grid;justify-items:center;gap:8px}
+.os-icons button:hover{background:#ffffff2b}
+.os-tile{display:grid;place-items:center;width:54px;height:54px;border-radius:12px}
+.os-tile svg{width:60%;height:60%;fill:none;stroke:#1b1524;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.os-bar{display:flex;align-items:center;gap:12px;min-height:48px;padding:4px 16px 6px 12px;background:#1b1524}
+.os-tasks{display:flex;gap:4px;flex:1;overflow-x:auto;scrollbar-width:none}
+.os-tasks button{display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 12px 4px 6px;border:0;border-radius:6px;background:none;font:600 14px/1 Figtree,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.os-tasks button:hover,.os-tasks [aria-pressed=true]{background:#40354f}
+.os-tasks .os-tile{width:26px;height:26px;border-radius:6px}
+.os-bar time{font-weight:600;font-size:15px;white-space:nowrap}
+
+.win{position:absolute;display:flex;flex-direction:column;padding:0;max-width:100%;max-height:100%;border-radius:10px;overflow:hidden;background:var(--bg);box-shadow:0 14px 40px #0b061680}
+.win[hidden]{display:none}
+.win.max{inset:0!important;width:auto!important;height:auto!important;border-radius:0}
+.win>header{display:flex;align-items:center;gap:2px;padding:0 6px 0 16px;color:#1b1524;cursor:move;touch-action:none}
+.win:not(.front)>header{filter:saturate(.45) brightness(.8)}
+#stage .win>header h2{flex:1;font-size:18px;letter-spacing:0;outline:0}
+.win>header button{width:40px;height:42px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.win>header button:hover{background:#1b152426}
+.win>header svg{width:13px;fill:none;stroke:currentColor;stroke-width:1.8}
+.win-body{flex:1;overflow:auto;padding:28px;scrollbar-color:var(--line) transparent;user-select:text}
+#stage .win-body h1{font-size:40px;margin-bottom:18px}
+#stage .win-body h2{font-size:28px;margin-bottom:14px}
+#stage .win-body p{margin-bottom:12px}
+.win-body ul{margin:0 0 18px}
+.win-body .btn{background:var(--pink);color:#1b1524;text-decoration:none;padding:12px 22px;border:0;border-radius:6px;font-weight:600;cursor:pointer}
+.win-body .btn:hover{background:#fff}
+.win-body .links{margin-top:22px}
+
+.browser{display:grid;grid-template-columns:220px minmax(0,1fr);padding:0;overflow:hidden}
+.record-list{background:var(--deep);padding:12px;display:flex;flex-direction:column;gap:4px;overflow:auto}
+.record-list button{padding:12px;border:0;border-radius:6px;background:none;text-align:left;font-weight:600;line-height:1.25;cursor:pointer}
+.record-list button:hover{background:var(--panel)}
+.record-list [aria-pressed=true]{background:var(--pink)!important;color:#1b1524}
+.record{overflow:auto;padding:28px;scrollbar-color:var(--line) transparent}
+#stage .record h3{font-size:30px;margin-bottom:8px}
+.record article{background:none}
+.record .meta{margin-bottom:18px}
+.record .meta a{display:inline-block;padding:8px 0;color:var(--ink);font-weight:600}
+.record dl{display:flex;flex-wrap:wrap;gap:12px 36px;margin:20px 0}
+.record dl div{display:flex;flex-direction:column-reverse}
+.record dt{font-size:15px}.record dd{margin:0;font-size:46px;line-height:1.05;font-weight:700;letter-spacing:-.03em;color:var(--pink)}
+
+.win-research .cols{gap:36px}
+#stage .win-research h3{margin:0 0 6px}
+#stage .win-research p:not(.meta){margin-bottom:24px}
+.win-skills .win-body>div{margin-top:30px}
+#stage .used{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;min-height:44px;color:var(--soft);margin-bottom:10px}
+.used button{padding:8px 12px;border:0;border-radius:6px;background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+.used button:hover,.win .skills [aria-pressed=true]{color:var(--pink)}
+.win-faces .win-body{padding:18px}
+.win-faces #faces{max-width:400px;margin:0 auto}
+.win-faces #moods{margin:12px auto 0;justify-content:center;gap:6px}
+.win-faces .chips button{min-height:40px;padding:6px 12px}
+.win-faces figcaption{margin:12px 0 0}
+.win-contact .win-body{padding-top:34px}
+.win-contact .mail{font-size:32px}
+.win-contact .win-body .links button{min-height:44px;padding:8px 20px;border:0;border-radius:6px;background:var(--pink);color:#1b1524;font-weight:600;cursor:pointer}
+
+.win-terminal .win-body{padding:0;background:var(--deep)}
+.term{height:100%;overflow:auto;padding:18px 20px;font:15px/1.5 ui-monospace,Menlo,Consolas,monospace}
+#stage .term p{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:8px}
+.term .typed,.term form{color:var(--pink)}
+.term form{position:relative;display:flex;gap:9px}
+.term-line{flex:1;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.term-line i{font-style:normal}
+.term form:focus-within i{background:var(--pink);color:#1b1524}
+.term input{position:absolute;inset:0 0 0 18px;padding:0;border:0;outline:0;opacity:0;font:inherit}
+
+.mail-card{background:var(--panel);border-radius:8px;padding:20px;margin-bottom:18px}
+#stage .mail-card p{overflow-wrap:anywhere}#stage .mail-card p:last-child{margin:0}
+.choices{display:flex;gap:10px;margin-bottom:16px}
+#stage .score{font-size:40px;margin-bottom:12px}
+
+/* Small screens: every window fills the desktop */
+@container (max-width:700px){
+  .win{inset:0!important;width:auto!important;height:auto!important;border-radius:0}
+  .win-grow{display:none}
+  .win-body,.record{padding:20px}
+  .browser{padding:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .record-list{flex-direction:row;scrollbar-width:none}
+  .record-list button{flex:none;white-space:nowrap}
+  .os-icons{left:8px;right:8px;grid-template:none;grid-auto-flow:row;grid-template-columns:repeat(4,1fr);gap:6px}
+  .os-icons button{width:auto;font-size:13px}
+  .os-wallpaper{right:20px;bottom:20px}
+  .os-name{font-size:52px}
+  .os-wallpaper p+p{font-size:16px}
+  #stage .win-body h1{font-size:32px}
+  .win-contact .mail{font-size:21px}
+}
+@media(max-width:760px){
+  .hud-title{left:20px;top:76px;max-width:80vw}
+  .hud-tools{left:16px;right:16px;top:16px}
+  .hud-nav{bottom:16px;padding:0 16px}
+  .hud-screen button+button{display:none}
+  .hud button,.hud a{padding:8px 13px}
+}
+@media(prefers-reduced-motion:reduce){#stage,.hud,.hud-screen{transition:none}}
